@@ -10,20 +10,28 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>บันทึกฟาร์มหมู</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     :root{
       --g:#16a34a;--gd:#15803d;--gl:#bbf7d0;--gp:#f0fdf4;
-      --y:#d97706;--yl:#fef3c7;
+      --y:#b45309;--yl:#fff7ed;
       --r:#dc2626;--rl:#fee2e2;
       --b:#2563eb;--bl:#dbeafe;
       --p:#7c3aed;--pl:#ede9fe;
       --o:#ea580c;--ol:#ffedd5;
-      --gray:#6b7280;--grl:#f3f4f6;
-      --shad:0 2px 12px rgba(0,0,0,.08);--rad:16px;
+      --gray:#64756c;--grl:#eef2f0;
+      --ink:#10211a;--line:#e7ece9;--canvas:#eef2f0;
+      --shad:0 1px 2px rgba(16,33,26,.05),0 6px 20px -10px rgba(16,33,26,.16);--rad:17px;
+      --fd:'Kanit',-apple-system,'Sarabun',sans-serif;
+      --fb:'Noto Sans Thai',-apple-system,'Sarabun',sans-serif;
       --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)
     }
-    body{font-family:-apple-system,'Sarabun',sans-serif;background:#e8f5e9;min-height:100dvh;color:#1a2e1a;overscroll-behavior:none}
+    body{font-family:var(--fb);background:var(--canvas);min-height:100dvh;color:var(--ink);overscroll-behavior:none}
+    h1,h2,h3,.val,.ph-count,.pi-val,.etv,.ev,.bv,.he-dt,.day,.evt-btn,.btn-sub,.mbtn,.tab,.bpill,.fchip,.nb span,.stitle,.exp-sec-title,.pig-modal-title,.ebadge,.he-rc,.badge,.fcr-badge{font-family:var(--fd)}
+    .val,.ph-count,.pi-val,.etv,.ev,.bv,.he-dt,.day,.wfv,.ea,.pv,.en{font-variant-numeric:tabular-nums}
 
     /* HEADER */
     .hdr{background:radial-gradient(circle at 88% 10%,rgba(255,255,255,.18),transparent 48%),url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='52'%20height='52'%20viewBox='0%200%2052%2052'%3E%3Cg%20fill='white'%20fill-opacity='.07'%3E%3Cellipse%20cx='11'%20cy='13'%20rx='2.7'%20ry='3.8'/%3E%3Cellipse%20cx='16.5'%20cy='13'%20rx='2.7'%20ry='3.8'/%3E%3Cellipse%20cx='13.75'%20cy='19.5'%20rx='1.5'%20ry='1.5'/%3E%3Cellipse%20cx='37'%20cy='39'%20rx='2.7'%20ry='3.8'/%3E%3Cellipse%20cx='42.5'%20cy='39'%20rx='2.7'%20ry='3.8'/%3E%3Cellipse%20cx='39.75'%20cy='45.5'%20rx='1.5'%20ry='1.5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(135deg,#14532d,#15803d 55%,#16a34a);background-size:100% 100%,52px 52px,100% 100%;padding:calc(var(--st) + 16px) 16px 14px;color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 14px rgba(0,0,0,.18)}
@@ -41,11 +49,12 @@
     .del-batch-btn{width:100%;padding:14px;border-radius:13px;border:none;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;background:#fee2e2;color:#dc2626;margin-bottom:8px}
 
     /* NAV */
-    .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #e5e7eb;padding-bottom:var(--sb);z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.08)}
-    .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 7px;border:none;background:none;cursor:pointer;color:#9ca3af;font-family:inherit;transition:color .2s}
-    .nb.active{color:var(--g)}
-    .nb svg{width:21px;height:21px}
-    .nb span{font-size:9px;font-weight:500}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);display:flex;border-top:1px solid var(--line);padding:5px 6px calc(5px + var(--sb));z-index:100;box-shadow:0 -4px 24px rgba(16,33,26,.07)}
+    .nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border:none;background:none;cursor:pointer;color:var(--faint,#9aa8a0);font-family:inherit;transition:color .2s}
+    .nb.active{color:var(--gd)}
+    .nb svg{width:20px;height:20px;padding:4px 15px;border-radius:999px;box-sizing:content-box;transition:background .18s}
+    .nb.active svg{background:var(--gp)}
+    .nb span{font-size:9.5px;font-weight:600}
 
     /* EXPENSE */
     .exp-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -73,22 +82,22 @@
     @keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 
     /* CARD */
-    .card{background:#fff;border-radius:var(--rad);padding:16px;box-shadow:var(--shad);margin-bottom:12px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:16px;box-shadow:var(--shad);margin-bottom:12px}
 
     /* STATS GRID */
     .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-    .sc{background:#fff;border-radius:14px;padding:14px 12px;box-shadow:var(--shad);text-align:center}
-    .sc .ico{font-size:20px;margin-bottom:3px}
-    .sc .val{font-size:20px;font-weight:700;line-height:1.1}
-    .sc .lbl{font-size:10px;color:var(--gray);margin-top:2px}
-    .sc.sg{background:linear-gradient(135deg,#f0fdf4,#dcfce7)}
-    .sc.sy{background:linear-gradient(135deg,#fffbeb,#fef3c7)}
-    .sc.sb{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
-    .sc.sp{background:linear-gradient(135deg,#faf5ff,#ede9fe)}
-    .sc.sr{background:linear-gradient(135deg,#fff5f5,#fee2e2)}
+    .sc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shad);display:flex;flex-direction:column;gap:8px}
+    .sc .chip{width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+    .sc .chip svg{width:19px;height:19px;stroke-width:2}
+    .sc .lbl{font-size:11px;color:var(--gray);font-weight:500;line-height:1.25}
+    .sc .val{font-size:25px;font-weight:700;line-height:1;color:var(--ink)}
+    .chip.c-g{background:var(--gp);color:var(--g)}
+    .chip.c-p{background:#fdf2f8;color:#db2777}
+    .chip.c-y{background:var(--yl);color:var(--y)}
+    .chip.c-b{background:var(--bl);color:var(--b)}
 
     /* PIG STATS */
-    .pig-hero{background:linear-gradient(135deg,#581c87,#7c3aed);border-radius:14px;padding:16px;margin-bottom:12px;color:#fff;box-shadow:var(--shad)}
+    .pig-hero{background:linear-gradient(140deg,#14532d,#166534 55%,#15803d);border-radius:16px;padding:16px;margin-bottom:12px;color:#fff;box-shadow:0 10px 26px -12px rgba(20,83,45,.5)}
     .ph-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
     .ph-top h3{font-size:14px;font-weight:700;opacity:.85}
     .ph-count{font-size:42px;font-weight:800;line-height:1;text-align:center;margin-bottom:4px}
@@ -272,10 +281,10 @@
 <!-- HOME -->
 <div id="page-home" class="page active">
   <div class="sg">
-    <div class="sc sg"><div class="ico">⚖️</div><div class="val" id="sRemain">—</div><div class="lbl">อาหารคงเหลือ (กก.)</div></div>
-    <div class="sc sp"><div class="ico">🐷</div><div class="val" id="sPigs">—</div><div class="lbl">หมูปัจจุบัน (ตัว)</div></div>
-    <div class="sc sy"><div class="ico">📅</div><div class="val" id="sDays">—</div><div class="lbl">ใช้ได้อีก (วัน)</div></div>
-    <div class="sc sb"><div class="ico">📊</div><div class="val" id="sAvg">—</div><div class="lbl">ค่าเฉลี่ย/วัน (กก.)</div></div>
+    <div class="sc"><div class="chip c-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M4 7h16"/><path d="m7 7-3 6a3 3 0 0 0 6 0L7 7Z"/><path d="m17 7-3 6a3 3 0 0 0 6 0l-3-6Z"/><path d="M8 21h8"/></svg></div><div class="lbl">อาหารคงเหลือ (กก.)</div><div class="val" id="sRemain">—</div></div>
+    <div class="sc"><div class="chip c-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 8.5A6 6 0 0 1 12 7a6 6 0 0 1 4.5 1.5A5.5 5.5 0 0 1 18 12.5c0 3-2.7 5.5-6 5.5s-6-2.5-6-5.5a5.5 5.5 0 0 1 1.5-4Z"/><path d="M8.5 7.5C8 6 7 5.5 6 6s-.5 2 0 3"/><path d="M15.5 7.5C16 6 17 5.5 18 6s.5 2 0 3"/><path d="M10 13.5h.01M14 13.5h.01"/></svg></div><div class="lbl">หมูปัจจุบัน (ตัว)</div><div class="val" id="sPigs">—</div></div>
+    <div class="sc"><div class="chip c-y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg></div><div class="lbl">ใช้ได้อีก (วัน)</div><div class="val" id="sDays">—</div></div>
+    <div class="sc"><div class="chip c-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5" rx=".6"/><rect x="12" y="8" width="3" height="9" rx=".6"/><rect x="17" y="10" width="3" height="7" rx=".6"/></svg></div><div class="lbl">ค่าเฉลี่ย/วัน (กก.)</div><div class="val" id="sAvg">—</div></div>
   </div>
 
   <div class="card">
@@ -1030,8 +1039,8 @@ function renderWeightFcr() {
       </div>
     </div>
     ${gainPerPig!=null?`<div style="background:#faf5ff;border-radius:10px;padding:10px;margin-bottom:10px;text-align:center">
-      <div style="font-size:10px;color:#7c3aed;font-weight:600;margin-bottom:2px">น้ำหนักเพิ่มขึ้น/ตัว</div>
-      <div style="font-size:20px;font-weight:800;color:#7c3aed">${gainPerPig>0?'+':''}${gainPerPig.toFixed(1)} กก./ตัว</div>
+      <div style="font-size:10px;color:var(--gd);font-weight:600;margin-bottom:2px">น้ำหนักเพิ่มขึ้น/ตัว</div>
+      <div style="font-size:20px;font-weight:800;color:var(--gd)">${gainPerPig>0?'+':''}${gainPerPig.toFixed(1)} กก./ตัว</div>
     </div>`:''}
     ${recentWr.length?`<div class="wt-history" style="margin-bottom:8px">${recentWr.map(w=>`
       <div class="wt-item">
