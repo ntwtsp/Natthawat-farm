@@ -468,6 +468,7 @@
     <div class="pig-modal-sub" id="pmSub"></div>
     <div class="fs"><label>วันที่</label><input type="date" id="pmDate" /></div>
     <div class="fs" id="pmCountWrap"><label>จำนวน (ตัว)</label><input type="number" id="pmCount" placeholder="0" min="0" inputmode="numeric" /></div>
+    <div class="fs" id="pmPenWrap" style="display:none"><label>เล้า</label><select id="pmPen"><option value="">— ไม่ระบุ (รวมทั้งฟาร์ม) —</option><option value="1">เล้า 1</option><option value="2">เล้า 2</option><option value="3">เล้า 3</option><option value="4">เล้า 4</option></select><div style="font-size:10px;color:#6b7280;margin-top:4px">🏠 ระบุเล้าเพื่อแยกจำนวนหมูรายเล้า (รับเข้าแยกเล้า/ตายเล้าไหน)</div></div>
     <div class="fs" id="pmWeightWrap" style="display:none"><label>น้ำหนักเฉลี่ยตอนจับออก (กก./ตัว)</label><input type="number" id="pmAvgW" placeholder="0.0" min="0" step="0.1" inputmode="decimal" /><div style="font-size:10px;color:#6b7280;margin-top:4px">📐 ใส่เพื่อให้ FCR แม่นยำ — น้ำหนักหมูที่จับออกจะถูกล็อกเป็นผลผลิต</div></div>
     <div class="fs" id="pmBreedWrap" style="display:none"><label>พันธุ์สุกร</label><select id="pmBreed"><option value="3x">3 สาย (คละเพศ)</option><option value="kurobuta">คูโรบูตะ (Kurobuta)</option></select><div style="font-size:10px;color:#6b7280;margin-top:4px">🐖 ใช้เลือกตารางอาหาร CP ให้ตรงพันธุ์</div></div>
     <div class="fs" id="pmAgeWrap" style="display:none"><label>อายุหมูตอนรับเข้า (สัปดาห์)</label><input type="number" id="pmAgeW" placeholder="เช่น 4 (หย่านม) หรือ 13" min="1" max="27" inputmode="numeric" /><div style="font-size:10px;color:#6b7280;margin-top:4px">🐷 เพื่อเทียบตารางอาหาร CP ให้ตรงอายุ (สัปดาห์ที่ 1 = อายุ 4 สัปดาห์)</div></div>
@@ -670,6 +671,22 @@ function calcPigCount(pigEvents) {
     if (totals[e.type] !== undefined) totals[e.type] += n;
   });
   return { count, totals };
+}
+
+// นับจำนวนหมูคงเหลือแยกตามเล้า 1-4 (+ ไม่ระบุเล้า) — รับเข้า=บวก, ขาย/ตาย/ย้าย/คัดทิ้ง=ลบ
+function penCounts(pigEvents) {
+  const r = { 1:0, 2:0, 3:0, 4:0, none:0 };
+  let any = false;
+  (pigEvents||[]).forEach(e => {
+    if (PIG_META.includes(e.type)) return;
+    const n = e.count || 0;
+    const sign = PIG_POSITIVE.includes(e.type) ? 1 : -1;
+    const k = (e.pen>=1 && e.pen<=4) ? e.pen : 'none';
+    if (k !== 'none') any = true;
+    r[k] += sign * n;
+  });
+  r.hasPen = any;
+  return r;
 }
 
 // อาหารที่กินต่อตัวต่อวัน = ใช้ไปวันนั้น ÷ จำนวนหมู ณ วันนั้น
@@ -924,7 +941,15 @@ function renderPigs() {
       <div class="ph-item"><div class="pi-val">${fmt(totals['ตาย'])}</div><div class="pi-lbl">ตาย</div></div>
       <div class="ph-item"><div class="pi-val">${fmt(totals['ย้าย'])}</div><div class="pi-lbl">ย้าย</div></div>
       <div class="ph-item"><div class="pi-val">${fmt(totals['คัดทิ้ง'])}</div><div class="pi-lbl">คัดทิ้ง</div></div>
-    </div></div>`;
+    </div>${(()=>{const pc=penCounts(evts);if(!pc.hasPen)return'';return`
+    <div style="font-size:11px;opacity:.85;margin:14px 0 6px;font-weight:600;letter-spacing:.3px">🏠 แยกตามเล้า</div>
+    <div class="ph-grid">
+      <div class="ph-item"><div class="pi-val">${fmt(pc[1])}</div><div class="pi-lbl">เล้า 1</div></div>
+      <div class="ph-item"><div class="pi-val">${fmt(pc[2])}</div><div class="pi-lbl">เล้า 2</div></div>
+      <div class="ph-item"><div class="pi-val">${fmt(pc[3])}</div><div class="pi-lbl">เล้า 3</div></div>
+      <div class="ph-item"><div class="pi-val">${fmt(pc[4])}</div><div class="pi-lbl">เล้า 4</div></div>
+      ${pc.none!==0?`<div class="ph-item" style="opacity:.75"><div class="pi-val">${fmt(pc.none)}</div><div class="pi-lbl">ไม่ระบุ</div></div>`:''}
+    </div>`;})()}</div>`;
 
   renderWeightFcr();
 
@@ -936,7 +961,7 @@ function renderPigs() {
     const isPos=PIG_POSITIVE.includes(e.type), isMeta=PIG_META.includes(e.type);
     return`<div class="eitem">
       <div class="etag ${cfg.cls}">${cfg.icon}</div>
-      <div class="einfo"><div class="et">${e.type} · ${fmtDate(e.date)}</div>${e.note?`<div class="es">${e.note}</div>`:''}</div>
+      <div class="einfo"><div class="et">${e.type} · ${fmtDate(e.date)}${e.pen?` · <span style="color:#7c3aed">🏠 เล้า ${e.pen}</span>`:''}</div>${e.note?`<div class="es">${e.note}</div>`:''}</div>
       ${!isMeta?`<div class="enum ${isPos?'pos':'neg'}">${cfg.sign}${fmt(e.count)}</div>`:''}
       <button onclick="deletePigEvent(${e.id})" style="margin-left:4px;width:24px;height:24px;border-radius:6px;border:none;background:#fee2e2;color:#dc2626;cursor:pointer;font-size:11px;flex-shrink:0">✕</button>
     </div>`;
@@ -1109,6 +1134,8 @@ function openPigModal(type) {
   document.getElementById('pmNote').value='';
   document.getElementById('pmAvgW').value='';
   document.getElementById('pmCountWrap').style.display=type==='หมายเหตุ'?'none':'block';
+  document.getElementById('pmPen').value='';
+  document.getElementById('pmPenWrap').style.display=type==='หมายเหตุ'?'none':'block';
   document.getElementById('pmWeightWrap').style.display=(type==='ขาย'||type==='คัดทิ้ง')?'block':'none';
   document.getElementById('pmAgeWrap').style.display=type==='รับเข้า'?'block':'none';
   document.getElementById('pmBreedWrap').style.display=type==='รับเข้า'?'block':'none';
@@ -1126,6 +1153,8 @@ function savePigEvent() {
   const db=loadDB(), batch=getActiveBatch(db);
   if(!batch.pigEvents) batch.pigEvents=[];
   const evt={id:Date.now(),type:currentPigType,date,count,note};
+  const pen=parseInt(document.getElementById('pmPen').value);
+  if(pen>=1&&pen<=4) evt.pen=pen;
   if(currentPigType==='ขาย'||currentPigType==='คัดทิ้ง'){
     const avgW=parseFloat(document.getElementById('pmAvgW').value);
     if(!isNaN(avgW)&&avgW>0) evt.avgW=avgW;
@@ -1381,7 +1410,7 @@ function renderPigHistory(){
     return`<div class="hentry${isPos?' rc':''}" id="pe-${e.id}">
       <button class="delbtn" onclick="deletePigEvent(${e.id});renderPigHistory()">✕</button>
       <div class="he-hd">
-        <div class="he-dt">${cfg.icon} ${e.type} · ${fmtDate(e.date)}</div>
+        <div class="he-dt">${cfg.icon} ${e.type} · ${fmtDate(e.date)}${e.pen?` · <span style="color:#7c3aed">🏠 เล้า ${e.pen}</span>`:''}</div>
         ${!isMeta?`<div class="he-rc" style="background:${isPos?'#dbeafe':'#fee2e2'};color:${isPos?'#1d4ed8':'#991b1b'}">${cfg.sign}${fmt(e.count)} ตัว</div>`:''}
       </div>
       <div class="he-g">
