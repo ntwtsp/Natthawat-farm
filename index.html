@@ -58,12 +58,12 @@
 
     /* EXPENSE */
     .exp-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-    .exp-sc{border-radius:14px;padding:13px 12px;box-shadow:var(--shad)}
-    .exp-sc .ei2{font-size:18px;margin-bottom:3px}
+    .exp-sc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;box-shadow:var(--shad);display:flex;flex-direction:column;gap:7px}
+    .exp-sc .ei2{font-size:16px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center}
     .exp-sc .ev{font-size:18px;font-weight:700;line-height:1.1}
-    .exp-sc .el{font-size:10px;color:var(--gray);margin-top:2px}
-    .exp-total{background:linear-gradient(135deg,#1e1b4b,#3730a3);border-radius:14px;padding:14px;margin-bottom:12px;color:#fff;text-align:center}
-    .exp-total .ett{font-size:12px;opacity:.75;margin-bottom:4px}
+    .exp-sc .el{font-size:10.5px;color:var(--gray)}
+    .exp-total{background:linear-gradient(140deg,#14532d,#166534 55%,#15803d);border-radius:16px;padding:16px;margin-bottom:12px;color:#fff;text-align:center;box-shadow:0 10px 26px -12px rgba(20,83,45,.5)}
+    .exp-total .ett{font-size:12px;opacity:.85;margin-bottom:4px}
     .exp-total .etv{font-size:28px;font-weight:800}
     .exp-sec{background:#fff;border-radius:14px;padding:14px;box-shadow:var(--shad);margin-bottom:10px}
     .exp-sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -109,15 +109,15 @@
 
     /* PIG EVENT BUTTONS */
     .evt-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
-    .evt-btn{padding:12px 8px;border-radius:13px;border:none;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform .1s}
+    .evt-btn{padding:13px 8px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:12.5px;font-weight:600;font-family:var(--fd);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;box-shadow:var(--shad);transition:transform .1s}
     .evt-btn:active{transform:scale(.96)}
-    .evt-btn .ei{font-size:22px}
-    .evt-btn.rcv{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8}
-    .evt-btn.sell{background:linear-gradient(135deg,#dcfce7,#bbf7d0);color:#15803d}
-    .evt-btn.dead{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#991b1b}
-    .evt-btn.move{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e}
-    .evt-btn.cull{background:linear-gradient(135deg,#ffedd5,#fed7aa);color:#9a3412}
-    .evt-btn.note{background:linear-gradient(135deg,#f3f4f6,#e5e7eb);color:#374151}
+    .evt-btn .ei{font-size:18px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+    .evt-btn.rcv .ei{background:var(--bl)}
+    .evt-btn.sell .ei{background:var(--gp)}
+    .evt-btn.dead .ei{background:var(--rl)}
+    .evt-btn.move .ei{background:var(--yl)}
+    .evt-btn.cull .ei{background:var(--ol)}
+    .evt-btn.note .ei{background:var(--grl)}
 
     /* EVT HISTORY */
     .eitem{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f3f4f6}
@@ -254,8 +254,11 @@
     .wt-item .wv{font-size:13px;font-weight:600}
 
     /* SYNC */
-    .sync-dot{cursor:pointer;font-size:20px;user-select:none;transition:transform .2s}
-    .sync-dot:active{transform:scale(.85)}
+    .hdr-ic{display:flex;align-items:center;gap:8px}
+    .hdr-ic .ic{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.15);display:grid;place-items:center;color:#fff;cursor:pointer;text-decoration:none;user-select:none;transition:background .15s,transform .15s}
+    .hdr-ic .ic:active{background:rgba(255,255,255,.28);transform:scale(.9)}
+    .hdr-ic .ic svg{width:20px;height:20px}
+    .sync-dot{font-size:18px}
     .sync-url-input{width:100%;padding:13px 15px;border:2px solid #e5e7eb;border-radius:12px;font-size:14px;font-family:inherit;background:#fff;color:#111827;margin-bottom:4px}
     .sync-url-input:focus{outline:none;border-color:var(--b)}
     .sync-hint{font-size:11px;color:var(--gray);margin-bottom:16px;line-height:1.5}
@@ -270,9 +273,9 @@
 <div class="hdr">
   <div class="hdr-top">
     <div><h1>🐷 ณัฐวัฒน์ ฟาร์ม</h1><div class="hdr-sub" id="headerDate"></div></div>
-    <div style="display:flex;align-items:center;gap:10px">
-      <div id="syncDot" class="sync-dot" onclick="openSyncModal()" title="ซิงค์ข้อมูล">☁️</div>
-      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfptmRED4mmEM9g7rLyjZXRQVCgLwAH9HcTKKXBlseh3CWrYA/viewform" target="_blank" style="font-size:26px;text-decoration:none" title="ส่งรายงานบริษัท">📸</a>
+    <div class="hdr-ic">
+      <div id="syncDot" class="ic sync-dot" onclick="openSyncModal()" title="ซิงค์ข้อมูล">☁️</div>
+      <a class="ic" href="https://docs.google.com/forms/d/e/1FAIpQLSfptmRED4mmEM9g7rLyjZXRQVCgLwAH9HcTKKXBlseh3CWrYA/viewform" target="_blank" title="ส่งรายงานบริษัท"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3.2"/></svg></a>
     </div>
   </div>
   <div class="batch-row" id="batchRow"></div>
@@ -306,10 +309,10 @@
   <div class="stitle">กราฟการใช้ 7 วัน</div>
   <div class="card" style="padding:12px"><canvas id="chartCanvas" height="120" style="width:100%"></canvas></div>
 
-  <button onclick="openMeds()" style="width:100%;padding:15px;background:linear-gradient(135deg,#0e7490,#06b6d4);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(14,116,144,.35);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px">
-    <span style="font-size:20px">💊</span> คู่มือยา + วินิจฉัยโรค
+  <button onclick="openMeds()" style="width:100%;padding:15px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:var(--fd);cursor:pointer;box-shadow:0 8px 20px -10px rgba(13,148,136,.5);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px">
+    <span style="font-size:19px">💊</span> คู่มือยา + วินิจฉัยโรค
   </button>
-  <button onclick="exportToExcel()" style="width:100%;padding:15px;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.35);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px">
+  <button onclick="exportToExcel()" style="width:100%;padding:15px;background:#fff;color:var(--gd);border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:700;font-family:var(--fd);cursor:pointer;box-shadow:var(--shad);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px">
     <span style="font-size:20px">📊</span> ส่งออกข้อมูล Excel
   </button>
 </div>
@@ -1563,8 +1566,8 @@ function renderExpense() {
     </div>
     <div class="exp-sum">
       ${Object.entries(EXP_CFG).map(([type,cfg])=>`
-        <div class="exp-sc" style="background:${cfg.bg}">
-          <div class="ei2">${cfg.icon}</div>
+        <div class="exp-sc">
+          <div class="ei2" style="background:${cfg.bg}">${cfg.icon}</div>
           <div class="ev" style="color:${cfg.color}">${fmtMoney(totals[type])}</div>
           <div class="el">${cfg.label} (บาท)</div>
         </div>`).join('')}
