@@ -482,7 +482,7 @@
     <div class="fs" id="pmCountWrap"><label>จำนวน (ตัว)</label><input type="number" id="pmCount" placeholder="0" min="0" inputmode="numeric" /></div>
     <div class="fs" id="pmPenWrap" style="display:none"><label>เล้า</label><select id="pmPen"><option value="">— ไม่ระบุ (รวมทั้งฟาร์ม) —</option><option value="1">เล้า 1</option><option value="2">เล้า 2</option><option value="3">เล้า 3</option><option value="4">เล้า 4</option></select><div style="font-size:10px;color:#6b7280;margin-top:4px">🏠 ระบุเล้าเพื่อแยกจำนวนหมูรายเล้า (รับเข้าแยกเล้า/ตายเล้าไหน)</div></div>
     <div class="fs" id="pmWeightWrap" style="display:none"><label>น้ำหนักเฉลี่ยตอนจับออก (กก./ตัว)</label><input type="number" id="pmAvgW" placeholder="0.0" min="0" step="0.1" inputmode="decimal" /><div style="font-size:10px;color:#6b7280;margin-top:4px">📐 ใส่เพื่อให้ FCR แม่นยำ — น้ำหนักหมูที่จับออกจะถูกล็อกเป็นผลผลิต</div></div>
-    <div class="fs" id="pmBreedWrap" style="display:none"><label>พันธุ์สุกร</label><select id="pmBreed"><option value="3x">3 สาย (คละเพศ)</option><option value="kurobuta">คูโรบูตะ (Kurobuta)</option></select><div style="font-size:10px;color:#6b7280;margin-top:4px">🐖 ใช้เลือกตารางอาหาร CP ให้ตรงพันธุ์</div></div>
+    <div class="fs" id="pmBreedWrap" style="display:none"><label>พันธุ์สุกร</label><select id="pmBreed" onchange="onBreedChange()"><option value="3x">3 สาย (คละเพศ)</option><option value="kurobuta">คูโรบูตะ (Kurobuta)</option><option value="__custom">อื่นๆ (พิมพ์เอง)…</option></select><input type="text" id="pmBreedCustom" placeholder="พิมพ์ชื่อพันธุ์ เช่น เปียแตรง, ดูร็อค…" style="display:none;margin-top:8px" /><div style="font-size:10px;color:#6b7280;margin-top:4px">🐖 ใช้เลือกตารางอาหาร CP ให้ตรงพันธุ์ (พันธุ์อื่นใช้ตารางสุกร 3 สายเป็นค่าเริ่มต้น)</div></div>
     <div class="fs" id="pmAgeWrap" style="display:none"><label>อายุหมูตอนรับเข้า (สัปดาห์)</label><input type="number" id="pmAgeW" placeholder="เช่น 4 (หย่านม) หรือ 13" min="1" max="27" inputmode="numeric" /><div style="font-size:10px;color:#6b7280;margin-top:4px">🐷 เพื่อเทียบตารางอาหาร CP ให้ตรงอายุ (สัปดาห์ที่ 1 = อายุ 4 สัปดาห์)</div></div>
     <div class="fs"><label>หมายเหตุ (ไม่บังคับ)</label><textarea id="pmNote" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>
     <button class="mbtn pri" onclick="savePigEvent()">💾 บันทึก</button>
@@ -614,6 +614,8 @@ const FEED_STANDARD_KUROBUTA = [
 
 // เลือกตารางอาหารตามพันธุ์สุกร (ค่าเริ่มต้น = 3 สาย)
 function feedTableFor(batch){ return (batch && batch.breed==='kurobuta') ? FEED_STANDARD_KUROBUTA : FEED_STANDARD; }
+function breedLabel(b){ return b==='kurobuta' ? 'คูโรบูตะ' : (!b||b==='3x') ? 'สุกร 3 สาย' : b; }
+function onBreedChange(){ const s=document.getElementById('pmBreed'); document.getElementById('pmBreedCustom').style.display = s.value==='__custom' ? 'block' : 'none'; }
 
 // สัปดาห์โปรแกรมอาหาร CP (สัปดาห์ที่ 1 = อายุ 4 สัปดาห์ = หย่านม)
 // intakeAgeWeeks = อายุหมูตอนรับเข้า (ค่าเริ่มต้น 4). รับหมูอายุมากกว่า → เริ่มที่สัปดาห์ที่สูงขึ้น
@@ -859,7 +861,7 @@ function renderFeedGuide(batch) {
 
   el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 4px 14px rgba(5,150,105,.3)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <span style="font-size:13px;font-weight:700">🎯 เกณฑ์อาหาร ในสัปดาห์นี้ · ${batch&&batch.breed==='kurobuta'?'คูโรบูตะ':'สุกร 3 สาย'}</span>
+      <span style="font-size:13px;font-weight:700">🎯 เกณฑ์อาหาร ในสัปดาห์นี้ · ${breedLabel(batch&&batch.breed)}</span>
       <span style="background:rgba(255,255,255,.22);font-size:11px;font-weight:700;padding:3px 10px;border-radius:8px">สัปดาห์ที่ ${week}${over?`+`:''} · อายุ ~${week+3} สัปดาห์</span>
     </div>
     <div style="display:flex;align-items:baseline;gap:8px">
@@ -1149,7 +1151,7 @@ function openPigModal(type) {
   document.getElementById('pmWeightWrap').style.display=(type==='ขาย'||type==='คัดทิ้ง')?'block':'none';
   document.getElementById('pmAgeWrap').style.display=type==='รับเข้า'?'block':'none';
   document.getElementById('pmBreedWrap').style.display=type==='รับเข้า'?'block':'none';
-  if(type==='รับเข้า'){ const b=getActiveBatch(loadDB()); document.getElementById('pmAgeW').value=(b&&b.intakeAgeWeeks)||''; document.getElementById('pmBreed').value=(b&&b.breed)||'3x'; }
+  if(type==='รับเข้า'){ const b=getActiveBatch(loadDB()); document.getElementById('pmAgeW').value=(b&&b.intakeAgeWeeks)||''; const bd=(b&&b.breed)||'3x', sel=document.getElementById('pmBreed'), cust=document.getElementById('pmBreedCustom'); if(bd==='3x'||bd==='kurobuta'){ sel.value=bd; cust.value=''; } else { sel.value='__custom'; cust.value=bd; } onBreedChange(); }
   else { document.getElementById('pmAgeW').value=''; }
   document.getElementById('ovPig').classList.add('open');
 }
@@ -1172,7 +1174,8 @@ function savePigEvent() {
   if(currentPigType==='รับเข้า'){
     const ageW=parseInt(document.getElementById('pmAgeW').value);
     if(!isNaN(ageW)&&ageW>0){ evt.ageWeeks=ageW; batch.intakeAgeWeeks=ageW; }
-    const breed=document.getElementById('pmBreed').value;
+    const breedSel=document.getElementById('pmBreed').value;
+    const breed = breedSel==='__custom' ? document.getElementById('pmBreedCustom').value.trim() : breedSel;
     if(breed){ evt.breed=breed; batch.breed=breed; }
   }
   batch.pigEvents.push(evt);
