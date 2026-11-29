@@ -855,9 +855,7 @@ function renderFeedGuide(batch) {
       <span style="font-weight:700;color:${color==='#16a34a'?'#bbf7d0':'#fff'}">${icon} ${txt}</span></div>`;
   }
 
-  const note=over
-    ? `<div style="margin-top:8px;font-size:11.5px;color:#fef9c3">⚠️ เกิน ${maxW} สัปดาห์แล้ว — ปกติควรจับขายหมดแล้ว (แสดงเกณฑ์สัปดาห์ ${maxW})</div>`
-    : `<div style="margin-top:8px;font-size:11.5px;color:#d1fae5">📈 สะสมถึงสัปดาห์นี้ควรกิน ~${std.cum.toFixed(0)} กก./ตัว</div>`;
+  const note=`<div style="margin-top:8px;font-size:11.5px;color:#d1fae5">📈 สะสมถึงสัปดาห์นี้ควรกิน ~${std.cum.toFixed(0)} กก./ตัว</div>`;
 
   el.innerHTML=`<div class="card" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;box-shadow:0 4px 14px rgba(5,150,105,.3)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
