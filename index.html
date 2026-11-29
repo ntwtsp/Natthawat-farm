@@ -909,7 +909,7 @@ function renderHome() {
   document.getElementById('sDays').textContent=calc.days?calc.days.toFixed(1):'—';
   document.getElementById('sAvg').textContent=calc.avg?fmt(calc.avg):'—';
 
-  const days=calc.days||0, pct=Math.min(100,(days/10)*100);
+  const days=calc.days||0, pct=Math.min(100,(days/7)*100);
   const fill=document.getElementById('sbarFill'), lbl=document.getElementById('statusLabel');
   fill.style.width=pct+'%';
   document.getElementById('sbarLbl').textContent=days?`เหลือ ${days.toFixed(1)} วัน`:'';
