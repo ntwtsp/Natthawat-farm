@@ -1716,7 +1716,8 @@ function exportToExcel() {
 
 // ─── CLOUD SYNC ────────────────────────────────────────────────────────────
 const SYNC_KEY = 'pigFarmSyncUrl';
-function getSyncUrl(){ return localStorage.getItem(SYNC_KEY)||''; }
+const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbzN9b1fxp_zZKNLDVocadSQddfMl8EqfXI-BGdhpjb2TW4g9tKarvVq8OTOQG69V0zM/exec';
+function getSyncUrl(){ return localStorage.getItem(SYNC_KEY) || DEFAULT_SYNC_URL; }
 
 function setSyncDot(s){
   const d=document.getElementById('syncDot');
