@@ -306,6 +306,8 @@
   <div class="stitle">บันทึกอาหารล่าสุด</div>
   <div class="card" style="padding:8px 15px"><div id="recentList"><div class="empty"><div class="ei">📋</div><p>ยังไม่มีข้อมูล</p></div></div></div>
 
+  <div id="feedBreakdown"></div>
+
   <div class="stitle">กราฟการใช้ 7 วัน</div>
   <div class="card" style="padding:12px"><canvas id="chartCanvas" height="120" style="width:100%"></canvas></div>
 
@@ -894,6 +896,58 @@ function renderFeedGuide(batch) {
   </div>`;
 }
 
+// กินสะสมต่อตัว แยกตามเบอร์อาหาร — ผูกการกินไซโลรายวันกับเบอร์ที่ใช้อยู่ (เบอร์ล่าสุดที่รับเข้า ณ วันนั้น)
+// + อาหารกระสอบผูกเบอร์ตรงๆ แล้วหารจำนวนหมู ณ วันนั้น (วิธีเดียวกับ feedPerPig)
+function feedBreakdownPerPig(batch){
+  const entries=batch.entries||[], pigEvents=batch.pigEvents||[];
+  const changes=entries.filter(e=>e.feedNo).map(e=>({date:e.date,feed:e.feedNo})).sort((a,b)=>a.date<b.date?-1:1);
+  const activeFeedOn=date=>{ let f=null; for(const c of changes){ if(c.date<=date) f=c.feed; else break; } return f; };
+  const map={};
+  const add=(feed,kg,date)=>{
+    if(!feed||!(kg>0)) return;
+    const cnt=calcPigCount(pigEvents.filter(e=>e.date<=date)).count;
+    if(cnt<=0) return;
+    if(!map[feed]) map[feed]={feed,perPig:0,kg:0,firstDate:date};
+    map[feed].perPig+=kg/cnt; map[feed].kg+=kg;
+    if(date<map[feed].firstDate) map[feed].firstDate=date;
+  };
+  for(let i=1;i<entries.length;i++){
+    const p=entries[i-1],c=entries[i];
+    const used=(p.w1||0)+(p.w2||0)+(c.received||0)-(c.movedOut||0)-((c.w1||0)+(c.w2||0));
+    add(activeFeedOn(c.date),used,c.date);
+  }
+  (batch.bagEntries||[]).forEach(e=>add(e.feedNo,(e.bags||0)*BAG_KG,e.date));
+  return Object.values(map).sort((a,b)=>a.firstDate<b.firstDate?-1:1);
+}
+
+function renderFeedBreakdown(batch){
+  const el=document.getElementById('feedBreakdown');
+  if(!el) return;
+  const rows=feedBreakdownPerPig(batch);
+  if(!rows.length){ el.innerHTML=''; return; }
+  const totalPerPig=rows.reduce((s,r)=>s+r.perPig,0);
+  el.innerHTML=`<div class="stitle">กินสะสมต่อตัว · แยกเบอร์อาหาร</div>
+  <div class="card" style="padding:14px 15px 11px">
+    ${rows.map(r=>{
+      const w=totalPerPig>0?Math.round(r.perPig/totalPerPig*100):0;
+      return `<div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px">
+          <span style="font-weight:700;font-size:13px;color:var(--ink)">🌾 ${r.feed}</span>
+          <span style="font-size:11px;color:var(--gray)">${fmt(r.kg)} กก.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="flex:1;height:8px;background:var(--grl);border-radius:99px;overflow:hidden"><div style="width:${w}%;height:100%;background:linear-gradient(90deg,#059669,#10b981)"></div></div>
+          <span style="font-family:var(--fd);font-weight:800;font-size:15px;color:#059669;min-width:80px;text-align:right">${r.perPig.toFixed(1)} <span style="font-size:10px;font-weight:600;color:var(--gray)">กก./ตัว</span></span>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="border-top:1px solid var(--line);margin-top:2px;padding-top:9px;display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:12px;color:var(--gray)">รวมกินสะสมต่อตัว</span>
+      <span style="font-family:var(--fd);font-weight:800;font-size:16px;color:var(--ink)">${totalPerPig.toFixed(1)} <span style="font-size:10px;font-weight:600;color:var(--gray)">กก./ตัว</span></span>
+    </div>
+  </div>`;
+}
+
 // ─── HOME ──────────────────────────────────────────────────────────────────
 function renderHome() {
   const db=loadDB(), batch=getActiveBatch(db);
@@ -903,7 +957,7 @@ function renderHome() {
 
   const pigData = batch ? calcPigCount(batch.pigEvents||[]) : {count:0};
   document.getElementById('sPigs').textContent = batch&&(batch.pigEvents||[]).length ? fmt(pigData.count) : '—';
-  if(batch) renderFeedGuide(batch);
+  if(batch){ renderFeedGuide(batch); renderFeedBreakdown(batch); }
 
   const bs=batchStats(batch);
   document.getElementById('batchSummary').innerHTML=`<div class="bsum"><div class="bt">📊 สรุป ${batch.name}</div><div class="bg2">

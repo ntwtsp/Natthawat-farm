@@ -1,4 +1,4 @@
-const CACHE = 'pig-feed-v41';
+const CACHE = 'pig-feed-v42';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
