@@ -1525,21 +1525,28 @@ function renderChart(entries){
   if(last8.length<2){ctx.fillStyle='#9ca3af';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('ต้องการข้อมูลอย่างน้อย 2 วัน',W/2,60);return;}
   const ud=[];
   for(let i=1;i<last8.length;i++){const p=last8[i-1],c=last8[i];ud.push({date:c.date,used:Math.max(0,(p.w1||0)+(p.w2||0)+(c.received||0)-(c.movedOut||0)-((c.w1||0)+(c.w2||0)))});}
-  const maxV=Math.max(...ud.map(d=>d.used),1),pad={t:10,r:8,b:28,l:38};
-  const cW=W-pad.l-pad.r,cH=120-pad.t-pad.b;
-  [.25,.5,.75,1].forEach(p=>{
+  // แกน Y ปรับสเกลอัตโนมัติ — ซูมเข้าช่วงข้อมูลจริง ให้เห็นการขึ้นลงชัด ไม่แบน
+  const vals=ud.map(d=>d.used);
+  const dMax=Math.max(...vals),dMin=Math.min(...vals),range=dMax-dMin;
+  const margin=range>0?range*0.4:Math.max(dMax*0.12,1);
+  const yMin=Math.max(0,dMin-margin),yMax=dMax+margin,yRange=(yMax-yMin)||1;
+  const pad={t:12,r:10,b:28,l:42},cW=W-pad.l-pad.r,cH=120-pad.t-pad.b;
+  [0,.25,.5,.75,1].forEach(p=>{
     const y=pad.t+cH*(1-p);
     ctx.strokeStyle='#f3f4f6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
-    ctx.fillStyle='#9ca3af';ctx.font='9px sans-serif';ctx.textAlign='right';ctx.fillText(Math.round(maxV*p),pad.l-3,y+3);
+    ctx.fillStyle='#9ca3af';ctx.font='9px sans-serif';ctx.textAlign='right';ctx.fillText(Math.round(yMin+yRange*p).toLocaleString(),pad.l-4,y+3);
   });
-  // จุดพิกัดแต่ละวัน
-  const pts=ud.map((d,i)=>({x:pad.l+(i+.5)*(cW/ud.length),y:pad.t+cH-(d.used/maxV)*cH,d}));
+  // จุดพิกัดแต่ละวัน (สเกลตาม yMin..yMax)
+  const pts=ud.map((d,i)=>({x:pad.l+(i+.5)*(cW/ud.length),y:pad.t+cH*(1-(d.used-yMin)/yRange),d}));
+  // เส้นโค้งผ่านทุกจุด (Catmull-Rom → Bezier) ให้ดูลื่นไหล
+  const trace=()=>{ for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||pts[i+1];
+    ctx.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y);} };
   // พื้นที่ใต้เส้น (ไล่สีเขียวจางลง)
   const area=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);
-  area.addColorStop(0,'rgba(22,163,74,.28)');area.addColorStop(1,'rgba(22,163,74,.02)');
-  ctx.beginPath();ctx.moveTo(pts[0].x,pad.t+cH);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,pad.t+cH);ctx.closePath();ctx.fillStyle=area;ctx.fill();
+  area.addColorStop(0,'rgba(22,163,74,.30)');area.addColorStop(1,'rgba(22,163,74,.02)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,pad.t+cH);ctx.lineTo(pts[0].x,pts[0].y);trace();ctx.lineTo(pts[pts.length-1].x,pad.t+cH);ctx.closePath();ctx.fillStyle=area;ctx.fill();
   // เส้นกราฟ
-  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);trace();
   ctx.strokeStyle='#16a34a';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
   // จุดบนเส้น + ป้ายวันที่
   pts.forEach(p=>{
