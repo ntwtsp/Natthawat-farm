@@ -844,7 +844,7 @@ function renderFeedGuide(batch) {
   // เลี้ยงมาแล้ว = นับจากวันรับหมูเข้าจริง (event รับเข้าแรกสุด) ไม่ใช่ startDate ของโปรแกรมอาหาร
   const _rcv=((batch&&batch.pigEvents)||[]).filter(e=>e.type==='รับเข้า'&&e.date).map(e=>e.date).sort();
   const _sd=_rcv[0]||(batch&&batch.startDate);
-  const daysRaised=_sd?Math.max(0,Math.floor((Date.now()-new Date(_sd+'T00:00:00').getTime())/86400000)):null;
+  const daysRaised=_sd?Math.max(1,Math.floor((Date.now()-new Date(_sd+'T00:00:00').getTime())/86400000)+1):null;
   const startLabel=_sd?new Date(_sd+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'';
 
   const tbl=feedTableFor(batch);
