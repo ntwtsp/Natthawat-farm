@@ -823,6 +823,15 @@ function switchBatch(id){
   if(curPage==='history'){renderHistory(curFilter);renderPigHistory();}
 }
 
+// เบอร์อาหารที่กินจริงล่าสุด (ดึงจากบันทึกอาหาร — ไซโลหรือกระสอบ อันไหนวันใหม่กว่า)
+function latestFedFeed(batch){
+  if(!batch) return null;
+  let best=null;
+  (batch.entries||[]).forEach(e=>{ if(e.feedNo && (!best||e.date>best.date)) best={date:e.date,feed:e.feedNo}; });
+  (batch.bagEntries||[]).forEach(e=>{ if(e.feedNo && (!best||e.date>best.date)) best={date:e.date,feed:e.feedNo}; });
+  return best?best.feed:null;
+}
+
 // ─── FEED GUIDE (เกณฑ์อาหาร CP รายสัปดาห์) ─────────────────────────────────
 function renderFeedGuide(batch) {
   const el=document.getElementById('feedGuide');
@@ -874,7 +883,7 @@ function renderFeedGuide(batch) {
       <div style="font-size:13px;opacity:.95">กก./ตัว/วัน</div>
       <div style="margin-left:auto;text-align:right">
         <div style="font-size:10px;opacity:.85">เบอร์อาหาร</div>
-        <div style="font-size:16px;font-weight:800">${std.feed}</div>
+        <div style="font-size:16px;font-weight:800">${latestFedFeed(batch)||std.feed}</div>
       </div>
     </div>
     ${herd!=null?`<div style="margin-top:8px;font-size:12.5px;color:#ecfdf5">🐷 ทั้งเล้า (${fmt(pigCount)} ตัว) ควรใช้ ~<b style="color:#fff">${fmt(Math.round(herd))}</b> กก./วัน</div>`:''}
