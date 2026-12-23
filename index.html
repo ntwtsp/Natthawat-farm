@@ -1526,19 +1526,26 @@ function renderChart(entries){
   const ud=[];
   for(let i=1;i<last8.length;i++){const p=last8[i-1],c=last8[i];ud.push({date:c.date,used:Math.max(0,(p.w1||0)+(p.w2||0)+(c.received||0)-(c.movedOut||0)-((c.w1||0)+(c.w2||0)))});}
   const maxV=Math.max(...ud.map(d=>d.used),1),pad={t:10,r:8,b:28,l:38};
-  const cW=W-pad.l-pad.r,cH=120-pad.t-pad.b,bW=Math.min(28,(cW/ud.length)-5);
+  const cW=W-pad.l-pad.r,cH=120-pad.t-pad.b;
   [.25,.5,.75,1].forEach(p=>{
     const y=pad.t+cH*(1-p);
     ctx.strokeStyle='#f3f4f6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
     ctx.fillStyle='#9ca3af';ctx.font='9px sans-serif';ctx.textAlign='right';ctx.fillText(Math.round(maxV*p),pad.l-3,y+3);
   });
-  ud.forEach((d,i)=>{
-    const x=pad.l+(i+.5)*(cW/ud.length),bH=(d.used/maxV)*cH,y=pad.t+cH-bH;
-    const grad=ctx.createLinearGradient(0,y,0,y+bH);grad.addColorStop(0,'#16a34a');grad.addColorStop(1,'#86efac');
-    ctx.fillStyle=grad;const rx=4,bx=x-bW/2;
-    ctx.beginPath();ctx.moveTo(bx+rx,y);ctx.lineTo(bx+bW-rx,y);ctx.arcTo(bx+bW,y,bx+bW,y+rx,rx);ctx.lineTo(bx+bW,y+bH);ctx.lineTo(bx,y+bH);ctx.lineTo(bx,y+rx);ctx.arcTo(bx,y,bx+rx,y,rx);ctx.closePath();ctx.fill();
-    const dt=new Date(d.date);ctx.fillStyle='#6b7280';ctx.font='9px sans-serif';ctx.textAlign='center';
-    ctx.fillText(`${dt.getDate()} ${MONTHS[dt.getMonth()]}`,x,120-pad.b+11);
+  // จุดพิกัดแต่ละวัน
+  const pts=ud.map((d,i)=>({x:pad.l+(i+.5)*(cW/ud.length),y:pad.t+cH-(d.used/maxV)*cH,d}));
+  // พื้นที่ใต้เส้น (ไล่สีเขียวจางลง)
+  const area=ctx.createLinearGradient(0,pad.t,0,pad.t+cH);
+  area.addColorStop(0,'rgba(22,163,74,.28)');area.addColorStop(1,'rgba(22,163,74,.02)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,pad.t+cH);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,pad.t+cH);ctx.closePath();ctx.fillStyle=area;ctx.fill();
+  // เส้นกราฟ
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+  ctx.strokeStyle='#16a34a';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  // จุดบนเส้น + ป้ายวันที่
+  pts.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle='#16a34a';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+    const dt=new Date(p.d.date);ctx.fillStyle='#6b7280';ctx.font='9px sans-serif';ctx.textAlign='center';
+    ctx.fillText(`${dt.getDate()} ${MONTHS[dt.getMonth()]}`,p.x,120-pad.b+11);
   });
 }
 
