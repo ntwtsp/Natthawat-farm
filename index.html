@@ -497,6 +497,7 @@
     <div class="fs" id="pmPenWrap" style="display:none"><label>เล้า</label><select id="pmPen"><option value="">— ไม่ระบุ (รวมทั้งฟาร์ม) —</option><option value="1">เล้า 1</option><option value="2">เล้า 2</option><option value="3">เล้า 3</option><option value="4">เล้า 4</option></select><div style="font-size:10px;color:#6b7280;margin-top:4px">🏠 ระบุเล้าเพื่อแยกจำนวนหมูรายเล้า (รับเข้าแยกเล้า/ตายเล้าไหน)</div></div>
     <div class="fs" id="pmWeightWrap" style="display:none"><label>น้ำหนักเฉลี่ยตอนจับออก (กก./ตัว)</label><input type="number" id="pmAvgW" placeholder="0.0" min="0" step="0.1" inputmode="decimal" /><div style="font-size:10px;color:#6b7280;margin-top:4px">📐 ใส่เพื่อให้ FCR แม่นยำ — น้ำหนักหมูที่จับออกจะถูกล็อกเป็นผลผลิต</div></div>
     <div class="fs" id="pmBreedWrap" style="display:none"><label>พันธุ์สุกร</label><select id="pmBreed" onchange="onBreedChange()"><option value="3x">3 สาย (คละเพศ)</option><option value="kurobuta">คูโรบูตะ (Kurobuta)</option><option value="__custom">อื่นๆ (พิมพ์เอง)…</option></select><input type="text" id="pmBreedCustom" placeholder="พิมพ์ชื่อพันธุ์ เช่น เปียแตรง, ดูร็อค…" style="display:none;margin-top:8px" /><div style="font-size:10px;color:#6b7280;margin-top:4px">🐖 ใช้เลือกตารางอาหาร CP ให้ตรงพันธุ์ (พันธุ์อื่นใช้ตารางสุกร 3 สายเป็นค่าเริ่มต้น)</div></div>
+    <div class="fs" id="pmIntakeWrap" style="display:none"><label>ประเภทรับเข้า (สัญญา)</label><select id="pmIntakeType" onchange="onIntakeTypeChange()"><option value="weaning">หย่านม–ขุน (วต.013)</option><option value="nursery">อนุบาล–ขุน (วต.016)</option></select><div style="font-size:10px;color:#6b7280;margin-top:4px">🐽 ใช้เลือกสัญญาในหน้า “คำนวณรายได้” ให้ตรง · หย่านม = รับลูกหมูเล็ก ~4 วีค · อนุบาล = รับหมูโต ~10-15 วีค</div></div>
     <div class="fs" id="pmAgeWrap" style="display:none"><label>อายุหมูตอนรับเข้า (สัปดาห์)</label><input type="number" id="pmAgeW" placeholder="เช่น 4 (หย่านม) หรือ 13" min="1" max="27" inputmode="numeric" /><div style="font-size:10px;color:#6b7280;margin-top:4px">🐷 เพื่อเทียบตารางอาหาร CP ให้ตรงอายุ (สัปดาห์ที่ 1 = อายุ 4 สัปดาห์)</div></div>
     <div class="fs"><label>หมายเหตุ (ไม่บังคับ)</label><textarea id="pmNote" placeholder="รายละเอียดเพิ่มเติม..."></textarea></div>
     <button class="mbtn pri" onclick="savePigEvent()">💾 บันทึก</button>
@@ -817,8 +818,8 @@ function openIncome(){
   const received=pe.filter(e=>e.type==='รับเข้า').reduce((s,e)=>s+(e.count||0),0);
   const win=batch.intakeAvgWeight||0;
   const breed=batch.breed==='kurobuta'?'kuro':'mix';
-  // รับอนุบาลเข้า (อายุหมูตอนรับเข้า ~10-15 สัปดาห์) → สัญญาอนุบาล–ขุน (วต.016) ไม่งั้นหย่านม–ขุน (วต.013)
-  const contract=(batch.intakeAgeWeeks>=10)?'n':'w';
+  // สัญญา: ใช้ประเภทรับเข้าที่ติ๊กไว้ (อนุบาล→วต.016, หย่านม→วต.013); ไม่ได้ติ๊กค่อยเดาจากอายุ ≥10 วีค
+  const contract = batch.intakeType==='nursery' ? 'n' : batch.intakeType==='weaning' ? 'w' : (batch.intakeAgeWeeks>=10 ? 'n' : 'w');
   const p=new URLSearchParams();
   p.set('contract',contract);
   if(received>0){ p.set('nin',received); p.set('nout',Math.round(received*0.985)); } // ขาย = รับเข้า − 1.5% (เผื่อสูญเสีย)
@@ -1252,10 +1253,18 @@ function openPigModal(type) {
   document.getElementById('pmPenWrap').style.display=type==='หมายเหตุ'?'none':'block';
   document.getElementById('pmWeightWrap').style.display=(type==='ขาย'||type==='คัดทิ้ง')?'block':'none';
   document.getElementById('pmAgeWrap').style.display=type==='รับเข้า'?'block':'none';
+  document.getElementById('pmIntakeWrap').style.display=type==='รับเข้า'?'block':'none';
   document.getElementById('pmBreedWrap').style.display=type==='รับเข้า'?'block':'none';
-  if(type==='รับเข้า'){ const b=getActiveBatch(loadDB()); document.getElementById('pmAgeW').value=(b&&b.intakeAgeWeeks)||''; const bd=(b&&b.breed)||'3x', sel=document.getElementById('pmBreed'), cust=document.getElementById('pmBreedCustom'); if(bd==='3x'||bd==='kurobuta'){ sel.value=bd; cust.value=''; } else { sel.value='__custom'; cust.value=bd; } onBreedChange(); }
+  if(type==='รับเข้า'){ const b=getActiveBatch(loadDB()); document.getElementById('pmAgeW').value=(b&&b.intakeAgeWeeks)||'';
+    document.getElementById('pmIntakeType').value=(b&&b.intakeType)||((b&&b.intakeAgeWeeks>=10)?'nursery':'weaning'); const bd=(b&&b.breed)||'3x', sel=document.getElementById('pmBreed'), cust=document.getElementById('pmBreedCustom'); if(bd==='3x'||bd==='kurobuta'){ sel.value=bd; cust.value=''; } else { sel.value='__custom'; cust.value=bd; } onBreedChange(); }
   else { document.getElementById('pmAgeW').value=''; }
   document.getElementById('ovPig').classList.add('open');
+}
+
+// เลือกประเภทรับเข้า → เติมอายุเริ่มต้นให้ถ้ายังว่าง (หย่านม~4, อนุบาล~13)
+function onIntakeTypeChange(){
+  const t=document.getElementById('pmIntakeType').value, ageEl=document.getElementById('pmAgeW');
+  if(!ageEl.value) ageEl.value = t==='nursery' ? 13 : 4;
 }
 
 function savePigEvent() {
@@ -1276,6 +1285,8 @@ function savePigEvent() {
   if(currentPigType==='รับเข้า'){
     const ageW=parseInt(document.getElementById('pmAgeW').value);
     if(!isNaN(ageW)&&ageW>0){ evt.ageWeeks=ageW; batch.intakeAgeWeeks=ageW; }
+    const intakeType=document.getElementById('pmIntakeType').value;
+    if(intakeType){ evt.intakeType=intakeType; batch.intakeType=intakeType; }
     const breedSel=document.getElementById('pmBreed').value;
     const breed = breedSel==='__custom' ? document.getElementById('pmBreedCustom').value.trim() : breedSel;
     if(breed){ evt.breed=breed; batch.breed=breed; }
