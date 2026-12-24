@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จำลองรายได้หมูขุน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef6f9,#06222e);--card:light-dark(#ffffff,#0b2f3d);--ink:light-dark(#06222e,#e6f2f6);--mut:light-dark(#4d6773,#9bb6c1);--line:light-dark(#cfe0e7,#1b4655);--pink:#ff2e7e;--pinks:light-dark(#ffe1ec,#4a1530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(4vw,14px);max-width:1100px;margin:0 auto}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 18px;font-size:15px}
+.seg{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:500;font-size:15px;font-family:inherit;cursor:pointer;padding:6px 10px}
+.seg button[aria-pressed=true]{border-color:var(--pink);background:var(--pinks)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font-size:clamp(38px,8vw,60px);font-weight:700;line-height:1;letter-spacing:-.01em}
+.big small{font-size:18px;font-weight:500;color:var(--mut)}
+.delta{font-weight:500;margin-top:6px}
+.up{color:light-dark(#0b7a3b,#5fd68f)}.dn{color:var(--pink)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.kpi{background:var(--bg);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:20px;white-space:nowrap}.kpi span{font-size:13px;color:var(--mut)}
+.sl{margin:14px 0}
+.sl label{display:flex;justify-content:space-between;font-size:15px;margin-bottom:4px}
+.sl label b{font-size:20px}
+.num{width:100%;min-height:48px;font-size:20px;font-weight:500;font-family:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--pink);height:32px}
+.grp2{font-size:13px;font-weight:500;color:var(--mut);margin:16px 0 2px}
+.row{display:flex;align-items:center;gap:10px;min-height:54px;border-bottom:1px solid var(--line)}
+.row label{flex:1;font-size:15px;line-height:1.3}
+.row input{width:118px;flex:none;text-align:right;font-size:17px;font-family:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.row input:disabled{opacity:.6}
+.big2 label{font-size:16px;font-weight:500}.big2 input{font-size:20px;font-weight:500;width:130px}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
+.row .u{width:44px;flex:none;font-size:13px;color:var(--mut)}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.inputs label{font-size:13px;color:var(--mut);display:block}
+.inputs input{width:100%;font-size:16px;font-family:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:var(--pink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal}
+tr.tot td{font-weight:700;border-bottom:0;font-size:16px}
+.scroll{overflow-x:auto}
+.hm td,.hm th{text-align:center;font-size:13px;padding:8px 4px;border:2px solid var(--card)}
+.hm td{border-radius:6px;cursor:pointer}
+.hm td.cur{outline:2.5px solid var(--pink);outline-offset:-2px;font-weight:700}
+h2{font-size:18px;margin:0 0 10px}
+.sel{width:100%;min-height:44px;font-size:16px;font-family:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin:4px 0 8px}
+.eq label{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.eq label span{flex:1}.eq label b{font-weight:500;color:var(--mut)}
+.eq input{width:20px;height:20px;accent-color:var(--pink);flex:none}
+.eq .grp{font-size:13px;color:var(--mut);margin:12px 0 0}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+button.reset{min-height:40px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:4px 12px;font-family:inherit;font-size:14px;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--pink);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>จำลองรายได้หมูขุน CPF</h1>
+<p class="sub">เลื่อนน้ำหนักจับออกและ FCR แล้วดูรายได้ตามสูตรในใบสรุปผลตอบแทน</p>
+<div class="seg" role="group" aria-label="สัญญา">
+<button id="c-w" aria-pressed="true">หย่านม–ขุน (วต.013)</button>
+<button id="c-n" aria-pressed="false">อนุบาล–ขุน (วต.016)</button>
+</div>
+<label for="breed" style="font-size:13px;color:var(--mut)">สายพันธุ์ (ใช้เลือกคอลัมน์ตัวคูณ FCR)</label>
+<select id="breed" class="sel" style="margin-bottom:16px">
+<option value="mix">สามสายคละเพศ</option><option value="f3">สามสายเพศเมีย</option><option value="b3">สามสายผู้ตอน</option><option value="f2">สองสายเพศเมีย</option><option value="b2">สองสายผู้ตอน</option><option value="imp">ผู้ไม่ตอน (อิมโพแวค)</option><option value="kuro">คูโรบูตะ</option></select>
+<div class="grid">
+<div class="card">
+<div class="big" id="inc">–</div>
+<div class="delta" id="dlt"></div>
+<div class="kpis">
+<div class="kpi"><b id="k-rate">–</b><span>บาท/กก.น้ำหนักเพิ่ม</span></div>
+<div class="kpi"><b id="k-head">–</b><span>บาท/ตัวขาย</span></div>
+<div class="kpi"><b id="k-gain">–</b><span>กก.น้ำหนักเพิ่มรวม</span></div>
+<div class="kpi"><b id="k-diff">–</b><span id="k-diffl">ส่วนต่าง → ตัวคูณ FCR</span></div>
+</div>
+<div class="row big2" style="margin-top:12px"><label for="out">น้ำหนักจับออกเฉลี่ย<span id="out-v" hidden></span></label><input type="number" id="out" step="0.01" inputmode="decimal"><span class="u">กก.</span></div>
+<div class="row big2"><label for="fcrn">FCR ที่เกิดจริง<span id="fcr-v" hidden></span></label><input type="number" id="fcrn" step="0.01" inputmode="decimal"><span class="u"></span></div>
+<input type="range" id="fcr" min="2.2" max="3.8" step="0.01" aria-label="เลื่อนปรับ FCR">
+</div>
+<div class="card">
+<h2>ข้อมูลรุ่น</h2>
+<p class="grp2">หมูเข้า–ออก</p>
+<div class="row"><label for="nin">จำนวนรับเข้า</label><input id="nin" type="number" inputmode="decimal"><span class="u">ตัว</span></div>
+<div class="row"><label for="win">น้ำหนักรับเข้าเฉลี่ย</label><input id="win" type="number" step="0.1" inputmode="decimal"><span class="u">กก.</span></div>
+<div class="row"><label for="nout">จำนวนขายรวม (ไม่รวมคัดทิ้ง)</label><input id="nout" type="number" inputmode="decimal"><span class="u">ตัว</span></div>
+<div class="row"><label for="cull">หมูคัดทิ้ง</label><input id="cull" type="number" inputmode="decimal"><span class="u">ตัว</span></div>
+<div class="row"><label>เสียหาย (ตาย+คัด) <small style="color:var(--mut)">คำนวณให้</small></label><b id="lossv" style="width:118px;text-align:right;font-size:17px"></b><span class="u">%</span></div>
+<p class="grp2">ผลการเลี้ยง</p>
+<div class="row"><label for="adg">ADG</label><input id="adg" type="number" inputmode="decimal"><span class="u">ก./วัน</span></div>
+<div class="row"><label for="days">วันเลี้ยงทั้งรุ่น</label><input id="days" type="number" inputmode="decimal"><span class="u">วัน</span></div>
+<div class="row"><label for="std">FCR มาตรฐาน</label><input id="std" type="number" step="0.001" inputmode="decimal"><span class="u"></span></div>
+<label class="chk"><input type="checkbox" id="auto"> ให้แอปคำนวณ FCR มาตรฐานเอง (ค่าประมาณ)</label>
+<p class="grp2">อื่นๆ</p>
+<div class="row"><label for="bags">ถุงอาหาร (ถุงละ 1.50 บาท)</label><input id="bags" type="number" inputmode="decimal"><span class="u">ถุง</span></div>
+<h2 style="margin-top:18px">โรงเรือนและอุปกรณ์ <span id="eqsum" style="color:var(--pink)"></span></h2>
+<label for="house" style="font-size:13px;color:var(--mut)">ประเภทโรงเรือน</label>
+<select id="house" class="sel"><option value="old">แบบเก่า</option><option value="std">มาตรฐาน</option><option value="new">แบบใหม่</option></select>
+<div id="eq" class="eq"></div>
+<p class="note">ค่าเริ่มต้นติ๊กตามที่ฟาร์มได้จริงในใบสรุปรุ่น 15/06–26/11/2569 · รวมระบบกรองกลิ่นแล้ว</p>
+<button class="reset" id="rst" style="width:100%;margin-top:14px;min-height:44px">กลับไปค่าเริ่มต้น</button>
+</div>
+</div>
+</div>
+<div class="band" style="padding-top:0">
+<div class="grid">
+<div class="card">
+<h2>รายได้ต่อรุ่น (พันบาท) ตามน้ำหนักจับ × FCR</h2>
+<div class="scroll"><table class="hm" id="hm"></table></div>
+<p class="note">แตะช่องเพื่อเลือกค่านั้น · ช่องกรอบชมพูคือค่าที่เลือกอยู่ · ค่าอื่นใช้ตามข้อมูลรุ่นด้านบน</p>
+</div>
+<div class="card">
+<h2>รายการแบบใบสรุป</h2>
+<table id="slip"></table>
+<p class="note" id="stdnote"></p>
+</div>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>n.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const C={
+ w:{name:'หย่านม',d:{nin:1000,win:6.2,nout:980,cull:4,adg:773,bags:160,days:165,out:128.18,fcr:2.66,std:2.899},ref:971142.5/945,
+  fr:[2.4,2.5,2.6,2.7,2.8,2.9],
+  tab(i){if(i>=5)return Math.min(1.70+0.02*(i-5),2.60);if(i>=0)return 1.50+0.02*i;
+   const m=[0,.05,.15,.25,.30,.55,.60,.65,.70,.75,.80,.85,.90,.95,1.00,1.05,1.10,1.15,1.20,1.35,1.38,1.41,1.44,1.47];
+   if(i>=-24)return m[i+24];return Math.max(-0.55-0.05*(-25-i),-2.35)},
+  lossB:l=>l<=2?0.80:l<=4?0.60:l<=6?0.40:0,lossT:'0–2% 0.80 · 2.01–4% 0.60 · 4.01–6% 0.40',
+  adgB:a=>a>=800?0.30:a>=750?0.20:a>=700?0.10:0,adgT:'700 / 750 / 800',kadgB:a=>a>=700?0.30:a>=650?0.20:a>=600?0.10:0,kadgT:'600 / 650 / 700'},
+ n:{name:'อนุบาล',adj:-0.154,d:{nin:1000,win:37,nout:989,cull:0,adg:900,bags:0,days:105,out:128,fcr:3.0,std:3.229},ref:null,
+  fr:[2.8,2.9,3.0,3.1,3.2,3.3],
+  tab(i){if(i>=0)return Math.min(1.88+0.02*i,2.88);
+   const m=[0,.35,.55,.60,.65,.70,.75,.80,.85,.90,.95,1.00,1.05,1.10,1.15,1.20,1.25,1.28,1.31,1.34,1.37,1.40,1.42,1.44,1.46,1.48,1.60,1.62,1.64,1.66,1.68,1.80,1.82,1.84,1.86];
+   if(i>=-35)return m[i+35];return Math.max(-0.55-0.05*(-36-i),-1.80)},
+  lossB:l=>l<=1.5?0.60:l<=3?0.50:l<=4?0.40:0,lossT:'0–1.5% 0.60 · 1.51–3% 0.50 · 3.01–4% 0.40',
+  adgB:a=>a>=900?0.30:a>=850?0.20:a>=800?0.10:0,adgT:'800 / 850 / 900',kadgB:a=>a>=800?0.30:a>=750?0.20:a>=700?0.10:0,kadgT:'700 / 750 / 800'}
+};
+let c='w',S={};
+const ids=['nin','win','nout','cull','adg','bags','days','std','out','fcr'];
+const EQ={
+ w:[['อุปกรณ์',[['tank','ถังอาหาร+น้ำหยด/ถังละลายยาอัตโนมัติ',.20,1],['silo','ไซโลอาหาร',.30,1],['load','โหลดเซล',.20,1],['lamp','ไฟกก/แผ่นรองนอน',.10,1],['creep','รางอาหารเสริมลูกสุกร',.10,1]]],
+  ['ไฟฟ้าและพลังงาน',[['elec','ค่าไฟฟ้า/น้ำมันเชื้อเพลิง',.30,1],['bio','ระบบไบโอแก๊สใช้งานได้ดี',.35,1]]],
+  ['ป้องกันโรค',[['spray','โรงสเปรย์รถ/บ่อจุ่มล้อ',.10,1],['bath','ห้องอาบน้ำบุคคล',.10,1],['fence','รั้วมาตรฐาน',.10,1],['cctv','กล้อง CCTV',.10,1],['net','มุ้งกันแมลง',.05,1],['alarm','สัญญาณเตือนไฟดับ',.05,1]]],
+  ['อื่นๆ',[['needle','ไม่พบเข็ม/เศษโลหะ',.10,1],['odor','ระบบกรองกลิ่น',.20,1],['bot','CHAT BOT / Pigpro',.10,1]]]],
+ n:[['อุปกรณ์',[['tank','ถังอาหาร+น้ำหยด/ถังละลายยาอัตโนมัติ',.20,1],['silo','ไซโลอาหาร',.30,1],['load','โหลดเซล',.20,1]]],
+  ['ไฟฟ้าและพลังงาน',[['elec','ค่าไฟฟ้า/น้ำมันเชื้อเพลิง',.30,1],['bio','ระบบไบโอแก๊สใช้งานได้ดี',.35,1]]],
+  ['ป้องกันโรค',[['spray','โรงสเปรย์รถ/บ่อจุ่มล้อ',.10,1],['bath','ห้องอาบน้ำบุคคล',.10,1],['fence','รั้วมาตรฐาน',.10,1],['cctv','กล้อง CCTV',.10,1],['net','มุ้งกันแมลง',.05,1],['alarm','สัญญาณเตือนไฟดับ',.05,1]]],
+  ['อื่นๆ',[['needle','ไม่พบเข็ม/เศษโลหะ',.10,1],['odor','ระบบกรองกลิ่น',.20,1],['bot','CHAT BOT / Pigpro',.10,1]]]]};
+const eqItems=()=>EQ[c].flatMap(g=>g[1]);
+const eqOn=(o,it)=>o.eq&&it[0] in o.eq?o.eq[it[0]]:!!it[3];
+const baseOf=o=>houseRate(o)+eqItems().reduce((a,it)=>a+(eqOn(o,it)?it[2]:0),0);
+function drawEq(){$('eq').innerHTML=EQ[c].map(g=>`<p class="grp">${g[0]}</p>`+g[1].map(it=>`<label><input type="checkbox" data-k="${it[0]}" ${eqOn(S,it)?'checked':''}><span>${it[1]}</span><b>${it[2].toFixed(2)}</b></label>`).join('')).join('');$('house').value=S.house;$('breed').value=S.breed;[...$('house').options].forEach(op=>op.textContent=({old:'แบบเก่า',std:'มาตรฐาน',new:'แบบใหม่'})[op.value]+' '+HOUSE[op.value][isK(S)?1:0].toFixed(2))}
+const lossOf=o=>o.nin>0?Math.max(0,(o.nin-o.nout)/o.nin*100):0;
+const CULLW=40;
+const autoStd=(wi,wo)=>0.778+0.015785*(wi+wo);
+const TB={"w":{"mix":[-2.35,-2.3,-2.25,-2.2,-2.15,-2.1,-2.05,-2.0,-1.95,-1.9,-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.3,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.35,1.38,1.41,1.44,1.47,1.5,1.52,1.54,1.56,1.58,1.7,1.72,1.74,1.76,1.78,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6],"sw31":[-2.6,-2.55,-2.5,-2.45,-2.4,-2.35,-2.3,-2.25,-2.2,-2.15,-2.1,-2.05,-2.0,-1.95,-1.9,-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.35,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.35,1.38,1.41,1.44,1.47,1.5,1.52,1.54,1.56,1.58,1.7,1.72,1.74,1.76,1.78,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5],"sw32":[-2.05,-2.0,-1.95,-1.9,-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.3,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.35,1.38,1.41,1.44,1.47,1.5,1.52,1.54,1.56,1.58,1.7,1.72,1.74,1.76,1.78,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7,2.72],"sw21":[-2.2,-2.15,-2.1,-2.05,-2.0,-1.95,-1.9,-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.35,0.45,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.25,1.3,1.45,1.48,1.51,1.54,1.57,1.6,1.62,1.64,1.66,1.68,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7,2.72,2.74],"sw43":[-2.15,-2.1,-2.05,-2.0,-1.95,-1.9,-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.75,0.8,0.85,0.9,0.95,1.02,1.09,1.16,1.23,1.4,1.43,1.46,1.49,1.52,1.65,1.68,1.71,1.74,1.77,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7]},"n":{"mix":[-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.35,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.25,1.28,1.31,1.34,1.37,1.4,1.42,1.44,1.46,1.48,1.6,1.62,1.64,1.66,1.68,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7,2.72,2.74,2.76,2.78,2.8,2.82,2.84,2.86,2.88],"sw31":[-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.35,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.25,1.28,1.31,1.34,1.37,1.4,1.42,1.44,1.46,1.48,1.5,1.62,1.64,1.66,1.68,1.7,1.72,1.74,1.76,1.78,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7],"sw32":[-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.35,0.55,0.6,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.25,1.28,1.31,1.34,1.37,1.4,1.42,1.44,1.46,1.48,1.5,1.62,1.64,1.66,1.68,1.7,1.72,1.74,1.76,1.78,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7,2.72,2.74,2.76,2.78,2.8,2.82,2.84,2.86,2.88,2.9,2.92],"sw21":[-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.15,0.25,0.35,0.45,0.65,0.7,0.75,0.8,0.85,0.9,0.95,1.0,1.05,1.1,1.15,1.2,1.25,1.3,1.45,1.48,1.51,1.54,1.57,1.6,1.62,1.64,1.66,1.68,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7,2.72,2.74,2.76,2.78,2.8,2.82,2.84,2.86,2.88],"sw43":[-1.9,-1.85,-1.8,-1.75,-1.7,-1.65,-1.6,-1.55,-1.5,-1.45,-1.4,-1.35,-1.3,-1.25,-1.2,-1.15,-1.1,-1.05,-1.0,-0.95,-0.9,-0.85,-0.8,-0.75,-0.7,-0.65,-0.6,-0.55,0,0.05,0.1,0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.5,0.55,0.6,0.65,0.75,0.8,0.85,0.9,0.95,1.02,1.09,1.16,1.23,1.4,1.43,1.46,1.49,1.52,1.65,1.68,1.71,1.74,1.77,1.8,1.82,1.84,1.86,1.88,1.9,1.92,1.94,1.96,1.98,2.0,2.02,2.04,2.06,2.08,2.1,2.12,2.14,2.16,2.18,2.2,2.22,2.24,2.26,2.28,2.3,2.32,2.34,2.36,2.38,2.4,2.42,2.44,2.46,2.48,2.5,2.52,2.54,2.56,2.58,2.6,2.62,2.64,2.66,2.68,2.7,2.72,2.74,2.76,2.78,2.8]}};
+const BR={mix:['สามสายคละเพศ','mix',2.451],f3:['สามสายเพศเมีย','sw32',2.390],b3:['สามสายผู้ตอน','sw31',2.511],f2:['สองสายเพศเมีย','mix',2.567],b2:['สองสายผู้ตอน','sw21',2.576],imp:['ผู้ไม่ตอน (อิมโพแวค)','mix',2.451],kuro:['คูโรบูตะ','sw43',2.702]};
+const HOUSE={old:[2.75,3.30],std:[3.10,3.95],new:[3.20,4.05]};
+const br=o=>BR[o.breed]||BR.mix,isK=o=>o.breed==='kuro';
+const houseRate=o=>(HOUSE[o.house]||HOUSE.std)[isK(o)?1:0];
+const mulOf=(o,dr)=>{const t=TB[c][br(o)[1]];return t[Math.max(0,Math.min(111,Math.round(dr*100)+61))]};
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem('pigsim8-'+c))}catch(e){}
+ S=Object.assign({},C[c].d,{auto:true,house:'std',breed:'mix',eq:{}},s||{});put()}
+function save(){try{localStorage.setItem('pigsim8-'+c,JSON.stringify(S))}catch(e){}}
+function put(){ids.forEach(k=>$(k).value=S[k]);$('auto').checked=S.auto;drawEq()}
+function calc(o){
+ const K=C[c],wo=o.out,f=o.fcr;
+ const std=o.auto?autoStd(o.win,wo)+(K.adj||0)+(br(o)[2]-2.451):o.std;
+ const diff=std-f,dr=Math.round(diff*100+1e-6)/100,mult=mulOf(o,dr);
+ const gain=o.nout*wo+(+o.cull||0)*CULLW-o.nin*o.win;
+ const lp=lossOf(o),lb=K.lossB(lp),ab=(isK(o)?K.kadgB:K.adgB)(o.adg),base=baseOf(o);
+ const rate=base+mult+lb+ab;
+ return {std,diff,dr,mult,gain,lb,ab,base,rate,inc:gain*rate+(+o.bags||0)*1.5}}
+function render(){
+ const K=C[c],r=calc(S);
+ $('out-v').textContent=fmt(+S.out,S.out%1?2:0);$('fcr-v').textContent=(+S.fcr).toFixed(2);
+ $('inc').innerHTML=fmt(r.inc)+' <small>บาท/รุ่น</small>';
+ $('lossv').textContent=lossOf(S).toFixed(2);$('k-rate').textContent=r.rate.toFixed(2);
+ $('k-head').textContent=S.nout>0?fmt(r.inc/(S.nout+(+S.cull||0))):'–';
+ $('k-gain').textContent=fmt(r.gain,1);
+ $('k-diff').textContent=(r.dr>=0?'+':'−')+Math.abs(r.dr).toFixed(2)+' → '+r.mult.toFixed(2);if(document.activeElement!==$('fcrn'))$('fcrn').value=(+S.fcr).toFixed(2);
+ const d=$('dlt');
+ if(K.ref&&S.nout>0){const x=r.inc/(S.nout+(+S.cull||0))-K.ref;d.className='delta '+(x>=0?'up':'dn');d.textContent=(x>=0?'+':'−')+fmt(Math.abs(x))+' บาท/ตัว เทียบรุ่น 26/11/2569 (1,028 บาท/ตัว)'}
+ else{d.className='delta';d.textContent='สัญญาอนุบาล–ขุน · ยังไม่มีรุ่นจริงให้เทียบ'}
+ $('std').disabled=S.auto;if(S.auto)$('std').value=r.std.toFixed(3);
+ const g=r.gain,L=[['โรงเรือน'+(isK(S)?' (คูโรบูตะ)':''),houseRate(S)]].concat(eqItems().filter(it=>eqOn(S,it)&&it[0]!=='needle'&&it[0]!=='odor'&&it[0]!=='bot').map(it=>[it[1],it[2]]),[
+  ['ค่าความสามารถ FCR ('+(r.dr>=0?'+':'')+r.dr.toFixed(2)+')',r.mult],
+  ['โบนัสอัตราสูญเสีย ('+lossOf(S).toFixed(2)+'%)',r.lb],['ADG ('+S.adg+')',r.ab]],
+  eqItems().filter(it=>eqOn(S,it)&&['needle','odor','bot'].includes(it[0])).map(it=>[it[1],it[2]]));
+ $('eqsum').textContent=r.base.toFixed(2)+' บาท/กก.';
+ $('slip').innerHTML='<tr><th>รายการ</th><th>บาท/กก.</th><th>บาท</th></tr>'+
+  L.map(l=>`<tr><td>${l[0]}</td><td>${(+l[1]).toFixed(2)}</td><td>${fmt(g*l[1],2)}</td></tr>`).join('')+
+  (S.bags>0?`<tr><td>ค่าดูแลถุงอาหาร (${S.bags} ถุง × 1.50)</td><td></td><td>${fmt(S.bags*1.5,2)}</td></tr>`:'')+`<tr class="tot"><td>รวม</td><td>${r.rate.toFixed(2)}</td><td>${fmt(r.inc,2)}</td></tr>`+(S.days>0?`<tr class="tot"><td>เฉลี่ยต่อวัน (${S.days} วัน)</td><td></td><td>${fmt(r.inc/S.days,2)}</td></tr>`:'');
+ $('stdnote').textContent=`FCR มาตรฐาน ${r.std.toFixed(3)} − FCR จริง ${(+S.fcr).toFixed(3)} = ${r.diff.toFixed(3)} ปัดเป็น ${r.dr.toFixed(2)} → ตัวคูณ ${r.mult.toFixed(2)} · ขั้นเสียหาย ${K.lossT} · ขั้น ADG ${isK(S)?K.kadgT:K.adgT} (0.10/0.20/0.30) · คอลัมน์ตัวคูณ: ${br(S)[0]}`+
+  (S.auto?(c==='n'?' · FCR มาตรฐานอนุบาลตั้งให้ได้ 3.229 ที่ 37→128 กก. ตามค่าจาก CPF น้ำหนักอื่นเป็นค่าประมาณ':' · FCR มาตรฐานเป็นค่าประมาณ ย้อนจากใบสรุปรุ่นหย่านม (2.899 ที่ 6.2→128.18 กก.)')+' ถ้ารู้ค่าจริงให้ปิดอัตโนมัติแล้วกรอกเอง':'');
+ heat()}
+function heat(){
+ const K=C[c],ws=[115,120,125,128,130,135];
+ const vals=K.fr.map(f=>ws.map(w=>calc(Object.assign({},S,{out:w,fcr:f})).inc));
+ const all=vals.flat(),lo=Math.min(...all),hi=Math.max(...all);
+ const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+ const col=v=>{const t=(v-lo)/((hi-lo)||1);return dark?`hsl(335 ${40+40*t}% ${16+22*t}%)`:`hsl(335 ${50+40*t}% ${96-34*t}%)`};
+ let h='<tr><th>FCR \\ นน.</th>'+ws.map(w=>`<th>${w}</th>`).join('')+'</tr>';
+ K.fr.forEach((f,i)=>{h+=`<tr><th>${f.toFixed(1)}</th>`+ws.map((w,j)=>{
+  const cur=Math.abs(S.out-w)<2.5&&Math.abs(S.fcr-f)<0.05;
+  return `<td class="${cur?'cur':''}" data-w="${w}" data-f="${f}" style="background:${col(vals[i][j])};color:${(vals[i][j]-lo)/((hi-lo)||1)>.65&&!dark?'#fff':'inherit'}">${fmt(vals[i][j]/1000)}</td>`}).join('')+'</tr>'});
+ $('hm').innerHTML=h}
+function setC(x){c=x;$('c-w').setAttribute('aria-pressed',x==='w');$('c-n').setAttribute('aria-pressed',x==='n');load();render()}
+ids.forEach(k=>$(k).addEventListener('input',()=>{const v=parseFloat($(k).value);if(!isNaN(v)){S[k]=v;save();render()}}));
+$('fcrn').addEventListener('input',()=>{const v=parseFloat($('fcrn').value);if(!isNaN(v)&&v>1&&v<6){S.fcr=v;$('fcr').value=v;save();render()}});
+$('auto').addEventListener('change',e=>{S.auto=e.target.checked;if(!S.auto)S.std=+$('std').value;save();render()});
+$('eq').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.eq=Object.assign({},S.eq,{[k]:e.target.checked});save();render()});
+$('house').addEventListener('change',e=>{S.house=e.target.value;save();render()});
+$('breed').addEventListener('change',e=>{S.breed=e.target.value;save();drawEq();render()});
+$('rst').addEventListener('click',()=>{try{localStorage.removeItem('pigsim8-'+c)}catch(e){}load();render()});
+$('c-w').addEventListener('click',()=>setC('w'));$('c-n').addEventListener('click',()=>setC('n'));
+$('hm').addEventListener('click',e=>{const t=e.target.closest('td');if(!t)return;S.out=+t.dataset.w;S.fcr=+t.dataset.f;put();save();render()});
+setC('w');
+// ── ดึงค่าจากแอป (URL params) มาเป็นค่าตั้งต้น: จำนวนหมู + น้ำหนักรับเข้า + สายพันธุ์ ──
+(function(){const q=new URLSearchParams((location.hash||location.search).replace(/^[#?]/,''));let ch=false;
+ ['nin','nout','win'].forEach(k=>{const v=parseFloat(q.get(k));if(!isNaN(v)){S[k]=v;ch=true;}});
+ const b=q.get('breed');if(b&&BR[b]){S.breed=b;ch=true;}
+ if(ch){save();put();render();}})();
+}
+</script>
+</body>
+</html>

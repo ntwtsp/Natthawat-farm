@@ -1,5 +1,5 @@
-const CACHE = 'pig-feed-v46';
-const ASSETS = ['./', './index.html'];
+const CACHE = 'pig-feed-v47';
+const ASSETS = ['./', './index.html', './income.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {}));

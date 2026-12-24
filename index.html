@@ -314,9 +314,21 @@
   <button onclick="openMeds()" style="width:100%;padding:15px;background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:var(--fd);cursor:pointer;box-shadow:0 8px 20px -10px rgba(13,148,136,.5);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px">
     <span style="font-size:19px">💊</span> คู่มือยา + วินิจฉัยโรค
   </button>
-  <button onclick="exportToExcel()" style="width:100%;padding:15px;background:#fff;color:var(--gd);border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:700;font-family:var(--fd);cursor:pointer;box-shadow:var(--shad);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px">
+  <button onclick="exportToExcel()" style="width:100%;padding:15px;background:#fff;color:var(--gd);border:1px solid var(--line);border-radius:14px;font-size:15px;font-weight:700;font-family:var(--fd);cursor:pointer;box-shadow:var(--shad);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px">
     <span style="font-size:20px">📊</span> ส่งออกข้อมูล Excel
   </button>
+  <button onclick="openIncome()" style="width:100%;padding:15px;background:linear-gradient(135deg,#db2777,#ec4899);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:700;font-family:var(--fd);cursor:pointer;box-shadow:0 8px 20px -10px rgba(219,39,119,.5);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px">
+    <span style="font-size:19px">💰</span> คำนวณรายได้
+  </button>
+</div>
+
+<!-- INCOME CALCULATOR OVERLAY -->
+<div id="incomeOverlay" style="position:fixed;inset:0;z-index:3000;background:#eef6f9;display:none;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 15px;background:linear-gradient(135deg,#db2777,#ec4899);color:#fff;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.14)">
+    <button onclick="closeIncome()" style="background:rgba(255,255,255,.22);border:none;color:#fff;width:34px;height:34px;border-radius:9px;font-size:19px;cursor:pointer;flex:none">←</button>
+    <span style="font-size:16px;font-weight:700;font-family:var(--fd)">💰 คำนวณรายได้</span>
+  </div>
+  <iframe id="incomeFrame" title="คำนวณรายได้" style="flex:1;width:100%;border:none;background:#eef6f9"></iframe>
 </div>
 
 <!-- PIGS PAGE -->
@@ -795,6 +807,28 @@ function openMeds(){
   curPage='meds';
   renderMeds();
   window.scrollTo(0,0);
+}
+
+// เปิดเครื่องคำนวณรายได้ (iframe เต็มจอ) — ดึงจำนวนหมู+น้ำหนักรับเข้า+สายพันธุ์ของรุ่นที่เลือกมาตั้งต้น
+function openIncome(){
+  const db=loadDB(), batch=getActiveBatch(db);
+  if(!batch){ showToast('⚠️ ยังไม่มีข้อมูลรุ่น'); return; }
+  const pe=batch.pigEvents||[];
+  const received=pe.filter(e=>e.type==='รับเข้า').reduce((s,e)=>s+(e.count||0),0);
+  const current=calcPigCount(pe).count;
+  const win=batch.intakeAvgWeight||0;
+  const breed=batch.breed==='kurobuta'?'kuro':'mix';
+  const p=new URLSearchParams();
+  if(received>0) p.set('nin',received);
+  if(current>0) p.set('nout',current);
+  if(win>0) p.set('win',win);
+  p.set('breed',breed);
+  document.getElementById('incomeFrame').src='income.html#'+p.toString();
+  document.getElementById('incomeOverlay').style.display='flex';
+}
+function closeIncome(){
+  document.getElementById('incomeOverlay').style.display='none';
+  document.getElementById('incomeFrame').src='about:blank';
 }
 
 function switchHistTab(tab,btn) {
