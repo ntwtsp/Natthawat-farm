@@ -815,12 +815,10 @@ function openIncome(){
   if(!batch){ showToast('⚠️ ยังไม่มีข้อมูลรุ่น'); return; }
   const pe=batch.pigEvents||[];
   const received=pe.filter(e=>e.type==='รับเข้า').reduce((s,e)=>s+(e.count||0),0);
-  const current=calcPigCount(pe).count;
   const win=batch.intakeAvgWeight||0;
   const breed=batch.breed==='kurobuta'?'kuro':'mix';
   const p=new URLSearchParams();
-  if(received>0) p.set('nin',received);
-  if(current>0) p.set('nout',current);
+  if(received>0){ p.set('nin',received); p.set('nout',Math.round(received*0.985)); } // ขาย = รับเข้า − 1.5% (เผื่อสูญเสีย)
   if(win>0) p.set('win',win);
   p.set('breed',breed);
   document.getElementById('incomeFrame').src='income.html#'+p.toString();
