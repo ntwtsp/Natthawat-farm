@@ -817,7 +817,10 @@ function openIncome(){
   const received=pe.filter(e=>e.type==='รับเข้า').reduce((s,e)=>s+(e.count||0),0);
   const win=batch.intakeAvgWeight||0;
   const breed=batch.breed==='kurobuta'?'kuro':'mix';
+  // รับอนุบาลเข้า (อายุหมูตอนรับเข้า ~10-15 สัปดาห์) → สัญญาอนุบาล–ขุน (วต.016) ไม่งั้นหย่านม–ขุน (วต.013)
+  const contract=(batch.intakeAgeWeeks>=10)?'n':'w';
   const p=new URLSearchParams();
+  p.set('contract',contract);
   if(received>0){ p.set('nin',received); p.set('nout',Math.round(received*0.985)); } // ขาย = รับเข้า − 1.5% (เผื่อสูญเสีย)
   if(win>0) p.set('win',win);
   p.set('breed',breed);

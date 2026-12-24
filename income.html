@@ -227,9 +227,10 @@ $('breed').addEventListener('change',e=>{S.breed=e.target.value;save();drawEq();
 $('rst').addEventListener('click',()=>{try{localStorage.removeItem('pigsim8-'+c)}catch(e){}load();render()});
 $('c-w').addEventListener('click',()=>setC('w'));$('c-n').addEventListener('click',()=>setC('n'));
 $('hm').addEventListener('click',e=>{const t=e.target.closest('td');if(!t)return;S.out=+t.dataset.w;S.fcr=+t.dataset.f;put();save();render()});
-setC('w');
-// ── ดึงค่าจากแอป (URL params) มาเป็นค่าตั้งต้น: จำนวนหมู + น้ำหนักรับเข้า + สายพันธุ์ ──
-(function(){const q=new URLSearchParams((location.hash||location.search).replace(/^[#?]/,''));let ch=false;
+// ── ดึงค่าจากแอป (URL params): สัญญา (หย่านม/อนุบาล) + จำนวนหมู + น้ำหนักรับเข้า + สายพันธุ์ ──
+const _P=new URLSearchParams((location.hash||location.search).replace(/^[#?]/,''));
+setC(_P.get('contract')==='n'?'n':'w');
+(function(){const q=_P;let ch=false;
  ['nin','nout','win'].forEach(k=>{const v=parseFloat(q.get(k));if(!isNaN(v)){S[k]=v;ch=true;}});
  const b=q.get('breed');if(b&&BR[b]){S.breed=b;ch=true;}
  if(ch){save();put();render();}})();
